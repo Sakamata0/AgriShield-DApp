@@ -9,5 +9,7 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Cache
+# Cache & DB
 .cache/
+*.sqlite
+*.sqlite-journal

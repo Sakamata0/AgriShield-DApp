@@ -1,0 +1,12 @@
+{
+  "name": "agrishield-backend",
+  "version": "1.0.0",
+  "description": "AgriShield Off-Chain Backend with Pinata IPFS & SQLite Database",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["blockchain", "ipfs", "pinata", "sqlite", "ethereum"],
+  "author": "Iskander Boughnimi & Ghazi Mouaddeb",
+  "license": "MIT"
+}
