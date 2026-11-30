@@ -54,6 +54,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 
     setupTabs();
     setupEventListeners();
+    setupPolicyFilterControls();
     updateOffChainHashDisplay();
 
     if (window.ethereum) {
@@ -192,6 +193,10 @@ async function refreshMetrics() {
     }
 }
 
+// Policy View Filter State ("active" | "history" | "all")
+let currentPolicyFilter = "active";
+let cachedFarmerPolicies = [];
+
 // Load Policies for Connected Farmer
 async function loadFarmerPolicies() {
     if (!agriContract || !userAddress) return;
@@ -200,6 +205,8 @@ async function loadFarmerPolicies() {
     try {
         const policyIds = await agriContract.getFarmerPolicies(userAddress);
         if (policyIds.length === 0) {
+            cachedFarmerPolicies = [];
+            updatePolicyFilterCounts(0, 0, 0);
             container.innerHTML = `
                 <div class="text-center py-8 text-slate-500 text-xs">
                     <i class="fa-solid fa-seedling text-2xl mb-2 text-slate-600 block"></i>
@@ -209,26 +216,101 @@ async function loadFarmerPolicies() {
             return;
         }
 
-        let html = "";
+        cachedFarmerPolicies = [];
         for (let i = policyIds.length - 1; i >= 0; i--) {
             const id = policyIds[i];
             const p = await agriContract.policies(id);
+            cachedFarmerPolicies.push(p);
+        }
 
-            const statusEnum = ["Inactive", "Active", "ClaimPaid", "Expired"];
-            const statusLabels = {
-                0: `<span class="px-2 py-0.5 rounded text-[10px] bg-slate-700 text-slate-300">Inactive</span>`,
-                1: `<span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">Actif (Couvert)</span>`,
-                2: `<span class="px-2 py-0.5 rounded text-[10px] bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold">🎉 Indemnisé</span>`,
-                3: `<span class="px-2 py-0.5 rounded text-[10px] bg-slate-700 text-slate-400">Expiré</span>`
-            };
+        renderFilteredPolicies();
+    } catch (e) {
+        console.error("Error loading policies:", e);
+    }
+}
 
-            const riskTypeLabel = p.riskType === 0 ? "Sécheresse (Pluie &le;)" : "Canicule (Temp &ge;)";
-            const unit = p.riskType === 0 ? "mm" : "°C";
-            const premiumEth = ethers.utils.formatEther(p.premiumAmount);
-            const payoutEth = ethers.utils.formatEther(p.payoutAmount);
+// Update filter badges count
+function updatePolicyFilterCounts(activeCount, historyCount, totalCount) {
+    const elActive = document.getElementById("countActive");
+    const elHistory = document.getElementById("countHistory");
+    const elAll = document.getElementById("countAll");
+    if (elActive) elActive.textContent = activeCount;
+    if (elHistory) elHistory.textContent = historyCount;
+    if (elAll) elAll.textContent = totalCount;
+}
 
-            html += `
-                <div class="bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+// Render policies according to active filter
+function renderFilteredPolicies() {
+    const container = document.getElementById("policiesList");
+    if (!container) return;
+
+    const activeList = cachedFarmerPolicies.filter(p => p.status === 1);
+    const historyList = cachedFarmerPolicies.filter(p => p.status === 2 || p.status === 3 || p.status === 0);
+
+    updatePolicyFilterCounts(activeList.length, historyList.length, cachedFarmerPolicies.length);
+
+    let displayList = cachedFarmerPolicies;
+    if (currentPolicyFilter === "active") {
+        displayList = activeList;
+    } else if (currentPolicyFilter === "history") {
+        displayList = historyList;
+    }
+
+    if (displayList.length === 0) {
+        let emptyMsg = "Aucune police trouvée.";
+        if (currentPolicyFilter === "active") {
+            emptyMsg = "Aucune couverture active en ce moment. Vous pouvez souscrire une nouvelle police via le formulaire à gauche.";
+        } else if (currentPolicyFilter === "history") {
+            emptyMsg = "Historique vierge. Les polices clôturées ou indemnisées apparaîtront ici.";
+        }
+        container.innerHTML = `
+            <div class="text-center py-8 text-slate-500 text-xs bg-slate-900/40 rounded-xl border border-slate-800">
+                <i class="fa-solid fa-clock-rotate-left text-2xl mb-2 text-slate-600 block"></i>
+                ${emptyMsg}
+            </div>
+        `;
+        return;
+    }
+
+    let html = "";
+    displayList.forEach(p => {
+        const statusEnum = ["Inactive", "Active", "ClaimPaid", "Expired"];
+        const statusLabels = {
+            0: `<span class="px-2 py-0.5 rounded text-[10px] bg-slate-700 text-slate-300">Inactive</span>`,
+            1: `<span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">Actif (Couvert)</span>`,
+            2: `<span class="px-2 py-0.5 rounded text-[10px] bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold">🎉 Indemnisé</span>`,
+            3: `<span class="px-2 py-0.5 rounded text-[10px] bg-slate-700 text-slate-400">Expiré</span>`
+        };
+
+        const riskTypeLabel = p.riskType === 0 ? "Sécheresse (Pluie &le;)" : "Canicule (Temp &ge;)";
+        const unit = p.riskType === 0 ? "mm" : "°C";
+        const premiumEth = ethers.utils.formatEther(p.premiumAmount);
+        const payoutEth = ethers.utils.formatEther(p.payoutAmount);
+
+        // Highlight historical outcomes
+        let historyOutcomeNote = "";
+        let cardBg = "bg-slate-800/90 border-slate-700/80";
+        if (p.status === 2) {
+            cardBg = "bg-sky-950/20 border-sky-800/50";
+            historyOutcomeNote = `
+                <div class="mt-2 p-2 rounded-lg bg-sky-950/50 border border-sky-700/40 text-[11px] text-sky-200 flex items-center">
+                    <i class="fa-solid fa-circle-check text-sky-400 mr-2 text-sm"></i>
+                    <span><strong>Historique Sinistre :</strong> Déclenchement automatique validé par l'Oracle météo. L'indemnité de <strong>${payoutEth} ETH</strong> a été versée à votre wallet.</span>
+                </div>
+            `;
+        } else if (p.status === 3) {
+            cardBg = "bg-slate-800/50 border-slate-700/40 opacity-80";
+            historyOutcomeNote = `
+                <div class="mt-2 p-1.5 rounded-lg bg-slate-900/60 border border-slate-700/40 text-[11px] text-slate-400 flex items-center">
+                    <i class="fa-solid fa-calendar-check text-slate-500 mr-2"></i>
+                    <span><strong>Historique :</strong> Période de validité achevée sans dépassement du seuil météo.</span>
+                </div>
+            `;
+        }
+
+        html += `
+            <div class="${cardBg} border rounded-xl p-4 flex flex-col justify-between gap-3 transition hover:border-slate-600">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                     <div class="space-y-1">
                         <div class="flex items-center space-x-2">
                             <span class="font-mono font-bold text-emerald-400 text-xs">#POL-${p.id}</span>
@@ -236,10 +318,10 @@ async function loadFarmerPolicies() {
                             <span class="text-xs text-white font-semibold">${p.cropType}</span>
                         </div>
                         <div class="text-xs text-slate-400 flex items-center space-x-4">
-                            <span><i class="fa-solid fa-location-dot mr-1"></i>${p.farmLocation}</span>
-                            <span><i class="fa-solid fa-triangle-exclamation mr-1"></i>${riskTypeLabel} ${p.threshold} ${unit}</span>
+                            <span><i class="fa-solid fa-location-dot mr-1 text-slate-500"></i>${p.farmLocation}</span>
+                            <span><i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>${riskTypeLabel} ${p.threshold} ${unit}</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 font-mono flex flex-wrap items-center gap-2">
+                        <div class="text-[11px] text-slate-400 font-mono flex flex-wrap items-center gap-2 pt-1">
                             <span>IPFS CID : <span class="text-emerald-400 font-bold">${p.ipfsMetadataHash.substring(0, 16)}...</span></span>
                             <a href="https://gateway.pinata.cloud/ipfs/${p.ipfsMetadataHash}" target="_blank" 
                                class="text-[10px] text-emerald-400 hover:text-emerald-300 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded font-sans transition flex items-center">
@@ -253,16 +335,39 @@ async function loadFarmerPolicies() {
                     </div>
                     <div class="text-right flex md:flex-col items-center md:items-end justify-between w-full md:w-auto border-t md:border-t-0 pt-2 md:pt-0 border-slate-700">
                         <div class="text-xs text-slate-400">Prime : <span class="text-slate-200 font-semibold">${premiumEth} ETH</span></div>
-                        <div class="text-xs font-bold text-emerald-400">Indemnité : ${payoutEth} ETH</div>
+                        <div class="text-xs font-bold text-emerald-400">Garantie : ${payoutEth} ETH</div>
                     </div>
                 </div>
-            `;
-        }
+                ${historyOutcomeNote}
+            </div>
+        `;
+    });
 
-        container.innerHTML = html;
-    } catch (e) {
-        console.error("Error loading policies:", e);
+    container.innerHTML = html;
+}
+
+// Setup Policy Filter Pill Buttons
+function setupPolicyFilterControls() {
+    const btnActive = document.getElementById("filterActiveBtn");
+    const btnHistory = document.getElementById("filterHistoryBtn");
+    const btnAll = document.getElementById("filterAllBtn");
+
+    if (!btnActive || !btnHistory || !btnAll) return;
+
+    function applyFilterUI(activeBtn, filter) {
+        [btnActive, btnHistory, btnAll].forEach(b => {
+            b.classList.remove("text-emerald-400", "bg-slate-900", "shadow", "text-sky-300", "text-white");
+            b.classList.add("text-slate-400");
+        });
+        activeBtn.classList.remove("text-slate-400");
+        activeBtn.classList.add("bg-slate-900", "shadow", "text-emerald-400");
+        currentPolicyFilter = filter;
+        renderFilteredPolicies();
     }
+
+    btnActive.addEventListener("click", () => applyFilterUI(btnActive, "active"));
+    btnHistory.addEventListener("click", () => applyFilterUI(btnHistory, "history"));
+    btnAll.addEventListener("click", () => applyFilterUI(btnAll, "all"));
 }
 
 // Download / Export Off-Chain JSON Metadata File

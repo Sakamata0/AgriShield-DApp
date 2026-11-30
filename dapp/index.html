@@ -264,14 +264,31 @@
 
                     <!-- My Policies List -->
                     <div class="lg:col-span-2 bg-slate-900/70 border border-slate-700/70 rounded-xl p-5 space-y-4">
-                        <div class="flex justify-between items-center">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
                             <h3 class="text-base font-bold text-white flex items-center">
                                 <i class="fa-solid fa-list-check text-emerald-400 mr-2"></i>
-                                Polices de l'Agriculteur Connecté
+                                Mes Polices d'Assurance
                             </h3>
-                            <button id="btnRefreshPolicies" class="text-xs text-slate-400 hover:text-white flex items-center space-x-1">
-                                <i class="fa-solid fa-rotate"></i> <span>Actualiser</span>
-                            </button>
+                            <div class="flex items-center space-x-2">
+                                <!-- Filter Pills: Actives vs Historique -->
+                                <div class="flex bg-slate-800 p-1 rounded-lg border border-slate-700 text-xs">
+                                    <button id="filterActiveBtn" class="px-2.5 py-1 rounded-md font-semibold text-emerald-400 bg-slate-900 shadow transition flex items-center">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block mr-1.5 animate-pulse"></span>
+                                        <span>Actives (<span id="countActive">0</span>)</span>
+                                    </button>
+                                    <button id="filterHistoryBtn" class="px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition flex items-center">
+                                        <i class="fa-solid fa-clock-rotate-left mr-1.5 text-sky-400"></i>
+                                        <span>Historique (<span id="countHistory">0</span>)</span>
+                                    </button>
+                                    <button id="filterAllBtn" class="px-2 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">
+                                        <span>Toutes (<span id="countAll">0</span>)</span>
+                                    </button>
+                                </div>
+
+                                <button id="btnRefreshPolicies" class="text-xs text-slate-400 hover:text-white p-1.5 rounded hover:bg-slate-800 transition" title="Actualiser">
+                                    <i class="fa-solid fa-rotate"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <div id="policiesList" class="space-y-3 overflow-y-auto max-h-[460px] pr-1">
