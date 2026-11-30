@@ -8,7 +8,7 @@
     "oracle:run": "node weatherOracle.js",
     "oracle:scheduler": "node oracleScheduler.js"
   },
-  "keywords": ["blockchain", "ipfs", "pinata", "sqlite", "ethereum", "oracle", "weatherstack"],
+  "keywords": ["blockchain", "ipfs", "pinata", "sqlite", "ethereum", "oracle", "open-meteo"],
   "author": "Iskander Boughnimi & Ghazi Mouaddeb",
   "license": "MIT",
   "dependencies": {
