@@ -1,12 +1,20 @@
 {
   "name": "agrishield-backend",
   "version": "1.0.0",
-  "description": "AgriShield Off-Chain Backend with Pinata IPFS & SQLite Database",
+  "description": "AgriShield Off-Chain Backend with Pinata IPFS, SQLite Database & Automated Weather Oracle",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "oracle:run": "node weatherOracle.js",
+    "oracle:scheduler": "node oracleScheduler.js"
   },
-  "keywords": ["blockchain", "ipfs", "pinata", "sqlite", "ethereum"],
+  "keywords": ["blockchain", "ipfs", "pinata", "sqlite", "ethereum", "oracle", "open-meteo"],
   "author": "Iskander Boughnimi & Ghazi Mouaddeb",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.7.2",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.13.1",
+    "node-cron": "^3.0.3"
+  }
 }
