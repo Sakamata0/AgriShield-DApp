@@ -13,3 +13,4 @@ Thumbs.db
 .cache/
 *.sqlite
 *.sqlite-journal
+offchain_data/parcel_Qm*.json

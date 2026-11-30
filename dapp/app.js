@@ -40,10 +40,8 @@ const btnSetContract = document.getElementById("btnSetContract");
 
 // Tabs
 const tabBtnFarmer = document.getElementById("tabBtnFarmer");
-const tabBtnOracle = document.getElementById("tabBtnOracle");
 const tabBtnInsurer = document.getElementById("tabBtnInsurer");
 const tabContentFarmer = document.getElementById("tabContentFarmer");
-const tabContentOracle = document.getElementById("tabContentOracle");
 const tabContentInsurer = document.getElementById("tabContentInsurer");
 
 // Initialize on Load
@@ -77,13 +75,14 @@ window.addEventListener("DOMContentLoaded", async () => {
 function setupTabs() {
     const tabs = [
         { btn: tabBtnFarmer, content: tabContentFarmer },
-        { btn: tabBtnOracle, content: tabContentOracle },
         { btn: tabBtnInsurer, content: tabContentInsurer }
     ];
 
     tabs.forEach(({ btn, content }) => {
+        if (!btn || !content) return;
         btn.addEventListener("click", () => {
             tabs.forEach(t => {
+                if (!t.btn || !t.content) return;
                 t.btn.classList.remove("border-emerald-500", "text-emerald-400", "bg-slate-800/80");
                 t.btn.classList.add("border-transparent", "text-slate-400");
                 t.content.classList.add("hidden");
@@ -160,7 +159,7 @@ async function refreshRole() {
             roleText.innerHTML = `<i class="fa-solid fa-crown text-amber-400 mr-1"></i> Assureur (Admin)`;
             roleBadge.className = "px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30";
         } else if (userAddress.toLowerCase() === oracle.toLowerCase()) {
-            roleText.innerHTML = `<i class="fa-solid fa-satellite-dish text-sky-400 mr-1"></i> Oracle Météo`;
+            roleText.innerHTML = `<i class="fa-solid fa-satellite-dish text-sky-400 mr-1"></i> Oracle Météo (Backend Automatisé)`;
             roleBadge.className = "px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30";
         } else {
             roleText.innerHTML = `<i class="fa-solid fa-tractor text-emerald-400 mr-1"></i> Agriculteur`;
@@ -526,8 +525,8 @@ async function handleSubscribe() {
 async function handleOracleReport() {
     if (!agriContract) return showStatus("Veuillez d'abord connecter le contrat.", "error");
 
-    const policyId = document.getElementById("oraclePolicyId").value;
-    const recordedVal = document.getElementById("oracleMetricValue").value;
+    const policyId = document.getElementById("oraclePolicyId")?.value;
+    const recordedVal = document.getElementById("oracleMetricValue")?.value;
 
     if (!policyId || !recordedVal) {
         return showStatus("Veuillez renseigner l'ID de la police et la valeur météo mesurée.", "error");
@@ -750,7 +749,7 @@ function setupEventListeners() {
     btnConnect.addEventListener("click", connectWallet);
     btnSetContract.addEventListener("click", initContract);
     document.getElementById("btnSubscribe").addEventListener("click", handleSubscribe);
-    document.getElementById("btnOracleReport").addEventListener("click", handleOracleReport);
+    document.getElementById("btnOracleReport")?.addEventListener("click", handleOracleReport);
     document.getElementById("btnFundPool").addEventListener("click", handleFundPool);
     document.getElementById("btnWithdrawSurplus").addEventListener("click", handleWithdrawSurplus);
     document.getElementById("btnRefreshPolicies").addEventListener("click", loadFarmerPolicies);

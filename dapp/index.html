@@ -141,8 +141,8 @@
                     <div class="text-emerald-400 font-semibold text-sm mb-1 flex items-center">
                         <i class="fa-solid fa-circle-check mr-2"></i> Scénario 1 : Succès Nominal
                     </div>
-                    <p class="text-xs text-slate-300 mb-3">L'Oracle transmet une sécheresse (&le; 20mm). Le contrat verse immédiatement l'indemnité à l'agriculteur.</p>
-                    <span class="text-[11px] text-slate-400 block italic">Effectuer via l'onglet "Oracle Météo" avec valeur &le; seuil.</span>
+                    <p class="text-xs text-slate-300 mb-3">L'Oracle autonome (API Open-Meteo) relève les précipitations réelles. Si &le; 20mm, le contrat verse immédiatement l'indemnité à l'agriculteur.</p>
+                    <span class="text-[11px] text-emerald-400 block font-mono">Déclenché automatiquement par l'Oracle backend autonome.</span>
                 </div>
 
                 <div class="bg-slate-800/80 border border-rose-500/30 rounded-xl p-4">
@@ -174,10 +174,6 @@
                 <button id="tabBtnFarmer" class="flex-1 py-4 px-6 text-sm font-semibold flex items-center justify-center space-x-2 border-b-2 border-emerald-500 text-emerald-400 bg-slate-800/80">
                     <i class="fa-solid fa-tractor"></i>
                     <span>Espace Agriculteur</span>
-                </button>
-                <button id="tabBtnOracle" class="flex-1 py-4 px-6 text-sm font-semibold flex items-center justify-center space-x-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200">
-                    <i class="fa-solid fa-cloud-sun-rain"></i>
-                    <span>Espace Oracle Météo</span>
                 </button>
                 <button id="tabBtnInsurer" class="flex-1 py-4 px-6 text-sm font-semibold flex items-center justify-center space-x-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200">
                     <i class="fa-solid fa-building-columns"></i>
@@ -297,48 +293,6 @@
                                 Aucune police trouvée pour cette adresse ou contrat non chargé.
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tab Content: Oracle -->
-            <div id="tabContentOracle" class="hidden p-6 space-y-6">
-                <div class="max-w-2xl mx-auto bg-slate-900/70 border border-slate-700/70 rounded-xl p-6 space-y-5">
-                    <div class="flex items-center space-x-3">
-                        <div class="bg-sky-500/20 text-sky-400 p-3 rounded-xl text-xl">
-                            <i class="fa-solid fa-satellite-dish"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-base font-bold text-white">Transmission des Données Météorologiques</h3>
-                            <p class="text-xs text-slate-400">Simule la station météo ou l'API satellite officielle de la région.</p>
-                        </div>
-                    </div>
-
-                    <div class="p-3 bg-sky-950/40 border border-sky-800/50 rounded-lg text-xs text-sky-200">
-                        <i class="fa-solid fa-info-circle mr-1"></i>
-                        <strong>Déclenchement Autonome :</strong> Si la mesure dépasse le seuil paramétrique contractuel, le contrat Solidity transfère automatiquement l'indemnité vers le wallet de l'agriculteur sans validation humaine.
-                    </div>
-
-                    <div class="space-y-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">ID de la Police Active</label>
-                            <input id="oraclePolicyId" type="number" placeholder="ex: 1" 
-                                   class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500 font-mono" />
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Mesure Météo Enregistrée</label>
-                            <div class="flex items-center space-x-3">
-                                <input id="oracleMetricValue" type="number" placeholder="ex: 12 (mm) ou 45 (°C)" 
-                                       class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500 font-mono" />
-                                <span class="text-xs text-slate-400 font-medium">mm ou °C</span>
-                            </div>
-                            <span class="text-[11px] text-slate-400 block mt-1">Exemple : 12 mm déclenche une indemnisation si le seuil de sécheresse est &le; 20 mm.</span>
-                        </div>
-
-                        <button id="btnOracleReport" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-4 rounded-lg text-xs uppercase tracking-wide transition shadow-lg">
-                            <i class="fa-solid fa-paper-plane mr-2"></i> Transmettre Rapport & Déclencher Indemnisation
-                        </button>
                     </div>
                 </div>
             </div>
