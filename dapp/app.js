@@ -323,7 +323,7 @@ function renderFilteredPolicies() {
                         </div>
                         <div class="text-[11px] text-slate-400 font-mono flex flex-wrap items-center gap-2 pt-1">
                             <span>IPFS CID : <span class="text-emerald-400 font-bold">${p.ipfsMetadataHash.substring(0, 16)}...</span></span>
-                            <a href="https://gateway.pinata.cloud/ipfs/${p.ipfsMetadataHash}" target="_blank" 
+                            <a href="https://maroon-geographical-partridge-92.mypinata.cloud/ipfs/${p.ipfsMetadataHash}" target="_blank" 
                                class="text-[10px] text-emerald-400 hover:text-emerald-300 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded font-sans transition flex items-center">
                                 <i class="fa-solid fa-cloud mr-1"></i> Pinata IPFS
                             </a>
@@ -396,7 +396,7 @@ function downloadOffChainMetadata(id, location, crop, threshold, riskType, premi
             telemetryProtocol: "LoRaWAN / Satellite Feed"
         },
         onChainAnchoredHash: hash,
-        pinataGatewayUrl: `https://gateway.pinata.cloud/ipfs/${hash}`,
+        pinataGatewayUrl: `https://maroon-geographical-partridge-92.mypinata.cloud/ipfs/${hash}`,
         timestamp: new Date().toISOString()
     };
 

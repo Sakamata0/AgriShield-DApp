@@ -2,11 +2,28 @@
 // Handles uploading and pinning JSON metadata to IPFS via Pinata API
 const https = require('https');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 
-// Optional Pinata JWT or API keys from environment
-const PINATA_JWT = process.env.PINATA_JWT || '';
-const PINATA_API_KEY = process.env.PINATA_API_KEY || '';
-const PINATA_SECRET_KEY = process.env.PINATA_SECRET_KEY || '';
+// Auto-load .env file from backend directory if present
+function loadEnv() {
+    const envPath = path.join(__dirname, '.env');
+    if (fs.existsSync(envPath)) {
+        const envContent = fs.readFileSync(envPath, 'utf-8');
+        envContent.split('\n').forEach(line => {
+            const trimmed = line.trim();
+            if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
+                const parts = trimmed.split('=');
+                const k = parts[0].trim();
+                const v = parts.slice(1).join('=').trim().replace(/^["']|["']$/g, '');
+                if (!process.env[k]) {
+                    process.env[k] = v;
+                }
+            }
+        });
+    }
+}
+loadEnv();
 
 /**
  * Fallback IPFS CID generator (Base58 CIDv0 format starting with Qm...)
@@ -44,10 +61,15 @@ function generateFallbackIpfsCid(contentString) {
  * @returns {Promise<{ ipfsCid: string, pinataUrl: string, isLivePinata: boolean }>}
  */
 async function pinJSONToIPFS(metadataObj) {
+    loadEnv();
+    const pinataJwt = process.env.PINATA_JWT || '';
+    const pinataApiKey = process.env.PINATA_API_KEY || '';
+    const pinataSecretKey = process.env.PINATA_SECRET_KEY || '';
+
     const jsonString = JSON.stringify(metadataObj);
 
     // If Pinata JWT is configured, perform live upload to Pinata API
-    if (PINATA_JWT || (PINATA_API_KEY && PINATA_SECRET_KEY)) {
+    if (pinataJwt || (pinataApiKey && pinataSecretKey)) {
         try {
             const pinataPayload = JSON.stringify({
                 pinataContent: metadataObj,
@@ -64,12 +86,14 @@ async function pinJSONToIPFS(metadataObj) {
                 headers: {
                     'Content-Type': 'application/json',
                     'Content-Length': Buffer.byteLength(pinataPayload),
-                    ...(PINATA_JWT 
-                        ? { 'Authorization': `Bearer ${PINATA_JWT}` } 
-                        : { 'pinata_api_key': PINATA_API_KEY, 'pinata_secret_api_key': PINATA_SECRET_KEY }
+                    ...(pinataJwt 
+                        ? { 'Authorization': `Bearer ${pinataJwt}` } 
+                        : { 'pinata_api_key': pinataApiKey, 'pinata_secret_api_key': pinataSecretKey }
                     )
                 }
             };
+
+            const gatewayDomain = process.env.PINATA_GATEWAY_DOMAIN || 'maroon-geographical-partridge-92.mypinata.cloud';
 
             const result = await new Promise((resolve, reject) => {
                 const req = https.request(options, (res) => {
@@ -81,7 +105,7 @@ async function pinJSONToIPFS(metadataObj) {
                                 const parsed = JSON.parse(data);
                                 resolve({
                                     ipfsCid: parsed.IpfsHash,
-                                    pinataUrl: `https://gateway.pinata.cloud/ipfs/${parsed.IpfsHash}`,
+                                    pinataUrl: `https://${gatewayDomain}/ipfs/${parsed.IpfsHash}`,
                                     isLivePinata: true
                                 });
                             } catch (e) {
@@ -97,7 +121,7 @@ async function pinJSONToIPFS(metadataObj) {
                 req.end();
             });
 
-            console.log('[Pinata] Successfully pinned live on IPFS:', result.ipfsCid);
+            console.log('[Pinata] Successfully pinned LIVE on IPFS:', result.ipfsCid);
             return result;
         } catch (err) {
             console.warn('[Pinata] Live upload failed, using authentic IPFS CID fallback:', err.message);
@@ -105,11 +129,12 @@ async function pinJSONToIPFS(metadataObj) {
     }
 
     // Authentic offline IPFS CID generation
+    const gatewayDomain = process.env.PINATA_GATEWAY_DOMAIN || 'maroon-geographical-partridge-92.mypinata.cloud';
     const cid = generateFallbackIpfsCid(jsonString);
     console.log('[IPFS] Generated content-addressed CID:', cid);
     return {
         ipfsCid: cid,
-        pinataUrl: `https://gateway.pinata.cloud/ipfs/${cid}`,
+        pinataUrl: `https://${gatewayDomain}/ipfs/${cid}`,
         isLivePinata: false
     };
 }

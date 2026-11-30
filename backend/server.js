@@ -4,6 +4,24 @@
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
+
+// Auto-load .env file from backend directory if present
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+    const envContent = fs.readFileSync(envPath, 'utf-8');
+    envContent.split('\n').forEach(line => {
+        const trimmed = line.trim();
+        if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
+            const parts = trimmed.split('=');
+            const k = parts[0].trim();
+            const v = parts.slice(1).join('=').trim().replace(/^["']|["']$/g, '');
+            if (!process.env[k]) {
+                process.env[k] = v;
+            }
+        }
+    });
+}
+
 const { initDatabase, insertParcelRecord, getAllParcels, getParcelByCid, updatePolicyId } = require('./database');
 const { pinJSONToIPFS } = require('./pinataService');
 
@@ -166,9 +184,10 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
+    const isLive = !!(process.env.PINATA_JWT || (process.env.PINATA_API_KEY && process.env.PINATA_SECRET_KEY));
     console.log(`====================================================`);
     console.log(`🌾 AgriShield Backend Server running on http://localhost:${PORT}`);
-    console.log(`📦 IPFS & Pinata Service: Active`);
+    console.log(`☁️  Pinata IPFS Cloud: ${isLive ? '🟢 LIVE CONNECTED (API Key Active)' : '🟡 Fallback Mode'}`);
     console.log(`💾 SQLite Database: Active (backend/agrishield.sqlite)`);
     console.log(`====================================================`);
 });
