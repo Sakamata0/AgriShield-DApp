@@ -2,256 +2,307 @@
 
 > **Module :** Blockchain (IGL4 - Semestre 1)  
 > **Enseignante :** Mme Nourhene Ellouze  
+> **Établissement :** Faculté des Sciences de Tunis (FST) — Université de Tunis El Manar  
 > **Étudiants :**  
-> * **Iskander Boughnimi :** Conception théorique, Smart Contract Solidity (`AgriShield.sol`), Tests de sécurité & Modificateurs RBAC.  
-> * **Ghazi Mouaddeb :** Architecture On/Off-chain, Interface DApp Web3 (`app.js`), Intégration Ethers.js & Scénarios de démonstration.  
-> *(Projet mené en étroite collaboration sur l'ensemble des phases)*  
+> * **Iskander Boughnimi :** Conception théorique, Smart Contracts Solidity (`AgriShield.sol`, `ParcelNFT.sol`), Sécurité & Modificateurs RBAC, Tests unitaires.  
+> * **Ghazi Mouaddeb :** Architecture On/Off-chain, Backend & Base SQLite, Intégration Pinata IPFS, Oracle Météo Open-Meteo, Interface Web3 DApp.  
+> *(Projet mené en étroite collaboration conjointe et équitable sur l'ensemble des phases)*  
 > **Année universitaire :** 2026 – 2027  
-> **Technologies :** Solidity (^0.8.20), Ethereum / EVM, Ethers.js, HTML5 / Tailwind CSS, Remix IDE / Ganache.
+> **Dépôt GitHub :** [https://github.com/Sakamata0/AgriShield-DApp](https://github.com/Sakamata0/AgriShield-DApp) (Branche `main`)  
 
 ---
 
 ## 1. Contexte & Problématique
 
-Dans le secteur agricole méditerranéen (particulièrement en Tunisie), les agriculteurs subissent de plein fouet les aléas climatiques (sécheresses récurrentes, canicules extrêmes, gelées tardives).
+Dans le secteur agricole méditerranéen (particulièrement en Tunisie), les agriculteurs subissent de plein fouet les aléas climatiques (sécheresses récurrentes, vagues de chaleur extrêmes, déficit hydrique).
 
 ### 1.1 Limites du modèle centralisé traditionnel (Web2)
-* **Lenteur des indemnisations :** L'agriculteur doit attendre le passage d'experts sur le terrain et la validation par des commissions. Les délais de remboursement dépassent souvent **6 à 12 mois**, provoquant la faillite des petites exploitations.
-* **Conflit d'intérêts :** La compagnie d'assurance privée a un intérêt économique direct à contester les sinistres ou à minimiser les indemnités.
-* **Frais de gestion élevés :** Les coûts administratifs de traitement des dossiers excluent les petits exploitants (impossibilité de proposer de la *micro-assurance* rentable).
-* **Opacité :** Absence de registre transparent et vérifiable sur les critères d'indemnisation.
+* **Lenteur excessive des indemnisations :** L'agriculteur sinistré doit déposer un dossier papier, attendre le passage d'experts mandatés sur le terrain et la décision de commissions d'évaluation. Les délais de remboursement s'étalent sur **6 à 12 mois**, menant souvent les petites exploitations à l'endettement ou à la faillite.
+* **Conflit d'intérêts structurel :** L'assureur centralisé réalise un profit supérieur lorsqu'il refuse d'indemniser ou conteste l'ampleur du sinistre.
+* **Frais de gestion prohibitifs :** Les coûts administratifs de traitement des dossiers excluent les petits exploitants, rendant la *micro-assurance* classique non viable économiquement.
+* **Opacité des critères :** Absence de registre transparent, vérifiable et infalsifiable attestant des conditions météo et de l'état d'éligibilité.
 
-### 1.2 La Solution : AgriShield
-**AgriShield** remplace l'expert d'assurance par un **Smart Contract autonome** et une alimentation de données météo par **Oracle**. 
-Dès qu'une station météo ou un relevé satellite certifié rapporte une valeur franchissant le seuil critique contractuel (ex: précipitations &le; 20 mm durant la phase critique), le contrat **débloque et transfère instantanément l'indemnité vers le portefeuille Ethereum de l'agriculteur**, sans intervention humaine ni démarche administrative.
+### 1.2 La Solution AgriShield
+**AgriShield** remplace l'expert d'assurance par un **Smart Contract autonome** couplé à une source de données météo certifiée (**Oracle Météo**).
+Dès qu'une station météo ou un relevé satellite officiel atteste d'un franchissement de seuil paramétrique contractuel (ex. précipitations &le; 20 mm durant la phase critique de culture) :
+1. L'Oracle transmet la mesure au Smart Contract.
+2. Le contrat valide les conditions mathématiques et la validité temporelle.
+3. **L'indemnité est débloquée et versée instantanément sur le wallet Ethereum de l'agriculteur (< 15 secondes / 1 bloc EVM)**, sans intervention humaine, sans délai d'attente et sans litige possible.
 
 ---
 
-## 2. Comparatif : Centralisé vs Décentralisé
+## 2. Comparatif : Centralisé (Web2) vs AgriShield (Web3)
 
-| Critère | Assurance Agricole Traditionnelle (Web2) | **AgriShield (Blockchain)** |
+| Critère | Assurance Agricole Traditionnelle (Web2) | **AgriShield (Blockchain EVM)** |
 | :--- | :--- | :--- |
-| **Gestion du sinistre** | Déclaration manuelle + expertise humaine | Déclenchement automatique (*Parametric Oracle*) |
+| **Gestion du sinistre** | Déclaration manuelle + expertise humaine lente et contestable | Déclenchement paramétrique automatique (*Parametric Oracle*) |
 | **Délai d'indemnisation** | 6 à 12 mois | **Instantané (< 15 secondes / 1 bloc EVM)** |
-| **Garantie des fonds** | Dépend de la solvabilité/volonté de l'assureur | Fonds **séquestrés et verrouillés** dans le contrat |
-| **Frais de traitement** | 20% à 35% de frais de gestion | Frais minimes de gas Ethereum |
-| **Règles d'indemnisation** | Contrats papier complexes et ambigus | Code Solidity public, vérifiable et immuable |
+| **Garantie des fonds** | Dépend de la trésorerie et du bon vouloir de l'assureur | Fonds **séquestrés et verrouillés** dans le pool du contrat (*Escrow*) |
+| **Frais de traitement** | 20% à 35% de frais de gestion et d'intermédiaires | Uniquement les frais de gas Ethereum |
+| **Règles d'indemnisation** | Clauses contractuelles papier complexes et ambiguës | Code Solidity public, vérifiable, immuable (*Code is Law*) |
+| **Titres de propriété** | Registres cadastraux centralisés parfois inaccessibles | **NFT ERC-721 (`ParcelNFT.sol`)** représentant la parcelle avec métadonnées IPFS |
+| **Stockage des données** | Serveurs privés opaques et vulnérables | Séparation On-Chain (règles & fonds) / Off-Chain (IPFS Pinata & SQLite) |
 
 ---
 
-## 3. Architecture & Séparation On-Chain vs Off-Chain
+## 3. Architecture Globale : Séparation On-Chain vs Off-Chain
 
-Pour respecter les coûts en gas et le RGPD, aucune donnée personnelle n'est stockée on-chain.
+Pour respecter les contraintes de coût en gas et de confidentialité des données personnelles (RGPD / vie privée), aucune donnée personnelle volumineuse n'est stockée on-chain.
 
 ```
-       +-------------------------------------------------------------+
-       |                  DApp Interface Web (HTML/JS)               |
-       |             Connecteur MetaMask + Ethers.js v5              |
-       +------------------------------+------------------------------+
-                                      |
-             +------------------------+------------------------+
-             |                                                 |
-             v                                                 v
+                                  +-------------------------------------------------------------+
+                                  |                 DApp Interface Web (HTML5 / Tailwind)       |
+                                  |                   Ethers.js v5 + Connecteur MetaMask        |
+                                  +------------------------------+------------------------------+
+                                                                 |
+                                       +-------------------------+-------------------------+
+                                       | HTTP POST / GET                                   | JSON-RPC (Web3Provider)
+                                       v                                                   v
+          +-------------------------------------------------------+       +-----------------------------------------------+
+          |               BACKEND SERVICES (Node.js)              |       |             ON-CHAIN (Ethereum / EVM)         |
+          +-------------------------------------------------------+       +-----------------------------------------------+
+          | • Express/HTTP API Server (Port 5000)                 |       | • AgriShield.sol (Smart Contract Principal)   |
+          | • SQLite Local Database (backend/agrishield.sqlite)   |       |   - Solvabilité & Séquestre strict            |
+          | • Service IPFS Pinata (Pinning Cloud + Gateway Dédié) |       |   - Modificateurs RBAC (Insurer, Oracle, etc.)|
+          | • Oracle Météo Automatisé (backend/weatherOracle.js)  |       |   - Machine à états des polices d'assurance   |
+          | • Scheduler Périodique (backend/oracleScheduler.js)   |       | • ParcelNFT.sol (Certificats Fonciers ERC-721)|
+          +---------------------------+---------------------------+       |   - Titre foncier agricole tokenisé           |
+                                      |                                   |   - Marketplace intégrée (vente & achat ETH)  |
+            +-------------------------+-------------------------+         | • Événements d'audit (Audit Logs)             |
+            |                                                   |         +-----------------------------------------------+
+            v                                                   v
   +-------------------------------+             +-------------------------------+
-  |   OFF-CHAIN (IPFS / Capteurs) |             |       ON-CHAIN (Ethereum)     |
+  |    OFF-CHAIN STORAGE (IPFS)   |             |   ORACLE EXTERNE (Open-Meteo) |
   +-------------------------------+             +-------------------------------+
-  | • Titres fonciers / Cadastre  |             | • Adresses (Assureur, Oracle, |
-  | • Photos parcelles / Cultures |             |   Agriculteur)                |
-  | • Relevés bruts IoT / Météo   |             | • Montant du pool de garantie |
-  | • Hash de métadonnées (CID)   |             | • Seuils de déclenchement     |
-  |                               |             | • Règles de solvabilité       |
-  |                               |             | • Machine à états des polices |
-  |                               |             | • Événements d'audit (Logs)   |
+  | • Métadonnées complètes JSON  |             | • API Open-Meteo gratuite     |
+  | • Titres de cadastre foncier  |             | • Données historiques ERA5    |
+  | • Coordonnées GPS / Polygones |             | • Géocodage auto par ville    |
+  | • Hash CID immuable (SHA-256) |             | • Déclencheur autonome        |
   +-------------------------------+             +-------------------------------+
 ```
+
+### Réponse aux recommandations architecturales :
+* **Hachage & persistance sécurisés côté Backend :** Le calcul du hash IPFS et la construction du document de métadonnées sont traités et certifiés par le backend Node.js (`backend/server.js`), éliminant les vulnérabilités liées à un hachage purement client.
+* **Double persistance Off-Chain :** Les données sont indexées localement dans une base SQLite native (`agrishield.sqlite`) et épinglées sur le réseau IPFS via l'API Pinata Cloud avec passerelle dédiée.
 
 ---
 
-## 4. Rôles, Hypothèses de Confiance et Diagramme de Cas d'Utilisation
+## 4. Spécification des Smart Contracts Solidity
 
-### 4.1 Rôles (RBAC) & Hypothèses de Confiance
-1. **Assureur / Coopérative (`insurerAdmin`) :**
-   * Déploie le contrat et alimente le pool de liquidité initial.
-   * Ne peut retirer que le surplus libre (fonds non engagés dans des polices actives).
-   * *Hypothèse de confiance :* L'assureur cherche à maximiser son capital mais ne peut jamais enfreindre les règles mathématiques de solvabilité de l'EVM (*Code is Law*).
-2. **Agriculteur (`farmer`) :**
-   * Souscrit à une police en payant une prime en ETH (ex: 0.05 ETH pour garantir 0.25 ETH).
-   * Renseigne sa parcelle, son type de culture, son seuil de risque et le hash IPFS associé.
-   * Reçoit automatiquement les fonds sans action requise si la catastrophe survient.
-3. **Oracle Météorologique (`weatherOracle`) :**
-   * Compte autorisé représentant la station météo ou le bot satellite régional.
-   * Transmet les relevés via `reportWeatherData(policyId, recordedValue)`.
-   * *Hypothèse de confiance :* L'Oracle est supposé intègre pour relayer des relevés conformes aux capteurs régionaux.
+Le projet repose sur deux contrats intelligents rédigés en **Solidity `^0.8.20`**, testés et conformes aux standards EVM :
 
-### 4.2 Diagramme de Cas d'Utilisation (UML)
-```mermaid
-flowchart LR
-    subgraph Acteurs
-        Farmer["🧑‍🌾 Agriculteur"]
-        Insurer["👑 Assureur / Admin"]
-        Oracle["📡 Oracle Météo"]
-    end
+### 4.1 `AgriShield.sol` — Contrat d'Assurance Paramétrique
+* **Contrôle d'accès (RBAC) :**
+  * `insurerAdmin` : Déploie le contrat, alimente le pool de liquidité (`fundLiquidityPool`), retire le surplus de liquidité disponible (`withdrawSurplus`).
+  * `farmer` : Souscrit une police (`subscribePolicy`) en versant la prime en ETH.
+  * `weatherOracle` : Adresse autorisée unique habilitée à soumettre les relevés météorologiques (`reportWeatherData`).
+* **Protection stricte de la solvabilité (Séquestre) :**
+  À chaque souscription, le contrat exige :
+  $$\text{totalLiquidityPool} \ge \text{totalLockedPayouts} + \text{payoutAmount}$$
+  L'assureur ne peut souscrire aucune police s'il ne dispose pas de la couverture intégrale en réserve. De même, la fonction `withdrawSurplus` interdit à l'assureur de retirer les fonds engagés pour les polices actives.
+* **Protection anti-réentrance :** Modificateur `nonReentrant` et respect strict du pattern *Checks-Effects-Interactions* (CEI).
+* **Gestion des risques :**
+  * Risque `0` (**Sécheresse**) : Sinistre avéré si $\text{mesure} \le \text{seuil}$ (ex: &le; 20 mm).
+  * Risque `1` (**Canicule**) : Sinistre avéré si $\text{mesure} \ge \text{seuil}$ (ex: &ge; 40 °C).
 
-    subgraph DApp_AgriShield ["🌾 Système AgriShield (Smart Contract)"]
-        UC1(["Souscrire une police (ETH)"])
-        UC2(["Consulter ses polices & statuts"])
-        UC3(["Alimenter le pool de liquidité"])
-        UC4(["Retirer le surplus disponible"])
-        UC5(["Transmettre rapport météo"])
-        UC6(["Déclenchement automatique de l'indemnité"])
-        UC7(["Consulter les logs d'événements"])
-    end
-
-    Farmer --> UC1
-    Farmer --> UC2
-    Farmer --> UC7
-
-    Insurer --> UC3
-    Insurer --> UC4
-    Insurer --> UC7
-
-    Oracle --> UC5
-    UC5 -.->|Condition seuil franchie| UC6
-    UC6 -.->|Virement ETH instantané| Farmer
-```
+### 4.2 `ParcelNFT.sol` — Titres Fonciers Agricoles Décentralisés (ERC-721)
+* Développé selon la norme OpenZeppelin `ERC721URIStorage`.
+* Chaque parcelle souscrite ou enregistrée peut être mintée sous forme de **NFT unique** pour l'agriculteur.
+* Le `tokenURI` contient l'URL IPFS (`ipfs://<CID>`) pointant vers le titre foncier complet off-chain.
+* **Marketplace intégrée :**
+  * `listParcel(tokenId, priceInWei)` : L'agriculteur met en vente son titre foncier.
+  * `buyParcel(tokenId)` : Tout acheteur peut envoyer le montant en ETH requis pour acquérir instantanément et de façon atomique la parcelle. Le vendeur reçoit les fonds dans la même transaction.
 
 ---
 
-## 5. Machine à États (*State Machine*)
+## 5. Machine à États des Polices (*State Machine*)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Inactive : Initialisation
-    Inactive --> Active : subscribePolicy() + Paiement de la prime
-    Active --> ClaimPaid : reportWeatherData() [Seuil franchi -> Paiement immédiat]
-    Active --> Expired : Durée écoulée sans sinistre [checkExpiration]
+    [*] --> Inactive : Déclaration initiale
+    Inactive --> Active : subscribePolicy() + Paiement de la prime ETH
+    Active --> ClaimPaid : reportWeatherData() [Seuil franchi -> Indemnisation instantanée]
+    Active --> Expired : checkExpiration() [Durée écoulée sans sinistre]
     ClaimPaid --> [*]
     Expired --> [*]
 ```
 
-* **Protection contre l'insolvabilité :** À chaque souscription, le contrat vérifie que `totalLiquidityPool >= totalLockedPayouts + payoutAmount`. L'assureur ne peut jamais accepter une police s'il n'a pas les fonds pour l'honorer.
-* **Sécurité Reentrancy :** Pattern *Checks-Effects-Interactions* (CEI) et modificateur `nonReentrant`.
+* **`Inactive (0)` :** État par défaut avant souscription.
+* **`Active (1)` :** Prime payée, indemnité garantie et séquestrée dans le pool, sous surveillance de l'Oracle.
+* **`ClaimPaid (2)` :** Sinistre confirmé par l'Oracle météo. L'indemnité (`payoutAmount`) est virée immédiatement vers le wallet de l'agriculteur.
+* **`Expired (3)` :** La période de garantie est expirée sans survenance de catastrophe. Les fonds séquestrés sont libérés au bénéfice du pool.
 
 ---
 
-## 6. Structure du Dépôt
+## 6. Services Backend, Base SQLite & Oracle Autonome
+
+Le dossier `backend/` intègre l'ensemble de la couche off-chain :
+
+### 6.1 Serveur API REST (`backend/server.js`)
+* Développé en Node.js avec les modules natifs et SQLite (`node:sqlite`).
+* **Endpoints disponibles :**
+  * `POST /api/pin-metadata` : Construit l'objet JSON standardisé, l'épingle sur Pinata IPFS et l'enregistre en base SQLite.
+  * `GET /api/parcels` : Récupère la liste de toutes les parcelles indexées.
+  * `GET /api/parcels/:cid` : Récupère les métadonnées détaillées d'une parcelle via son CID.
+  * `POST /api/link-policy` : Associe l'ID de la police on-chain au CID IPFS off-chain.
+
+### 6.2 Base de Données SQLite (`backend/database.js`)
+* Fichier de base de données : `backend/agrishield.sqlite`.
+* **Tables gérées :**
+  * `parcels_ipfs` : ID, `policy_id`, `farmer_address`, `farm_location`, `crop_type`, `cadastre_deed_ref`, `duration_days`, `ipfs_cid`, `pinata_url`, `json_metadata`, `created_at`.
+  * `weather_oracle_logs` : ID, `policy_id`, `station_id`, `recorded_value`, `is_disaster`, `reported_at`.
+
+### 6.3 Épinglage IPFS & Pinata Cloud (`backend/pinataService.js`)
+* Intégration de l'API REST de Pinata avec support JWT / API Key.
+* Passerelle dédiée configurée : `https://maroon-geographical-partridge-92.mypinata.cloud/ipfs/<CID>`.
+* Mode de secours (*fallback offline*) générant un CID cryptographique déterministe en l'absence de réseau.
+
+### 6.4 Oracle Météo Autonome (`backend/weatherOracle.js` & `backend/oracleScheduler.js`)
+* Utilise l'API officielle **Open-Meteo** (gratuite, sans clé requise, données de réanalyse ERA5).
+* **Fonctionnement du script :**
+  1. Parcourt les polices actives sur le contrat `AgriShield.sol`.
+  2. Extrait le nom de la ville à partir de `farmLocation` (ex. "Siliana", "Kairouan", "Béja").
+  3. Interroge le service de géocodage Open-Meteo pour obtenir latitude et longitude.
+  4. Récupère les mesures réelles (précipitations cumulées ou températures maximales).
+  5. Signe et diffuse la transaction Ethereum `reportWeatherData(policyId, recordedValue)` via la clé privée du compte Oracle autorisé.
+* `oracleScheduler.js` planifie cette exécution périodique via `node-cron`.
+
+---
+
+## 7. Structure Complète du Projet
 
 ```
-Blockchain/
+AgriShield-DApp/
 ├── contracts/
-│   └── AgriShield.sol             # Smart Contract principal Solidity
+│   ├── AgriShield.sol             # Smart Contract principal d'assurance paramétrique
+│   └── ParcelNFT.sol              # Smart Contract ERC-721 pour les titres fonciers
+├── backend/
+│   ├── server.js                  # Serveur REST API (Port 5000)
+│   ├── database.js                # Gestionnaire SQLite natif (node:sqlite)
+│   ├── agrishield.sqlite          # Fichier de base de données SQLite local
+│   ├── pinataService.js           # Intégration Pinata Cloud IPFS & Gateway dédié
+│   ├── weatherOracle.js           # Oracle météo autonome basé sur Open-Meteo API
+│   ├── oracleScheduler.js         # Planificateur cron pour l'Oracle météo
+│   ├── package.json               # Dépendances Node.js du backend
+│   └── .env.example               # Modèle des variables d'environnement
 ├── dapp/
-│   ├── index.html                 # Interface utilisateur Web
-│   └── app.js                     # Logique d'interaction Web3 (Ethers.js)
+│   ├── index.html                 # Interface Web DApp (Tailwind CSS, FontAwesome)
+│   └── app.js                     # Logique Web3, Ethers.js v5 & MetaMask
+├── offchain_data/
+│   ├── README.md                  # Documentation du stockage off-chain
+│   ├── parcel_POL-1.json          # Exemple de métadonnées off-chain police 1
+│   └── parcel_POL-2.json          # Exemple de métadonnées off-chain police 2
 ├── test/
-│   └── AgriShield_Tests.sol       # Tests unitaires pour Remix VM
-├── PRESENTATION_SLIDES.md         # Guide complet des 8-10 slides pour la soutenance
+│   └── AgriShield_Tests.sol       # Tests unitaires Solidity pour Remix VM
+├── .gitignore                     # Exclusion des fichiers temporaires, caches & .env
 └── README.md                      # Documentation officielle du projet
 ```
 
 ---
 
-## 7. Environnement Technique & Documentation des Versions
+## 8. Environnement Technique & Versions
 
-Conformément aux exigences du cahier des charges, voici les versions documentées des outils utilisés :
-
-| Composant / Outil | Version Documentée | Rôle dans le projet |
+| Composant | Version Utilisée | Rôle dans le projet |
 | :--- | :--- | :--- |
-| **Solidity** | `^0.8.20` | Langage du Smart Contract (compilateur Remix / EVM Cancun) |
-| **Ganache UI / CLI** | `v7.9.x` (Port `7545`, Network ID `5777` ou `1337`) | Simulateur local de nœuds Ethereum avec 10 comptes pré-financés |
-| **MetaMask** | `v11.x` (Extension Chrome/Firefox) | Fournisseur Web3, gestionnaire de clés et signature des transactions |
-| **Ethers.js** | `v5.7.2` (CDN UMD) | Bibliothèque JavaScript de connectivité Web3 JSON-RPC |
-| **Node.js** | `v20.x` ou supérieur (v26.7.0 testé) | Environnement d'exécution pour le serveur de test local |
-| **Remix IDE** | Version Web en ligne (`remix.ethereum.org`) | Environnement de compilation et déploiement VM |
+| **Solidity** | `^0.8.20` | Langage des Smart Contracts (EVM Cancun / Shanghai) |
+| **OpenZeppelin Contracts** | `v5.x` | Standard ERC721URIStorage pour `ParcelNFT.sol` |
+| **Node.js** | `v20.x` à `v26.7.0` | Exécution du serveur backend et de la base native `node:sqlite` |
+| **Ganache UI / CLI** | `v7.9.x` (Port `7545`) | Simulateur de nœud Ethereum local avec comptes pré-financés |
+| **MetaMask** | `v11.x` | Portefeuille Web3 et signature des transactions |
+| **Ethers.js** | `v5.7.2` (DApp) / `v6.x` (Backend) | Connexion Web3 JSON-RPC et interaction avec les contrats |
+| **IPFS / Pinata** | API REST v1/v2 Pinata | Stockage décentralisé des métadonnées et certificats fonciers |
+| **Open-Meteo API** | v1 (Archive & Geocoding) | Données météorologiques réelles en temps réel et historiques |
 
 ---
 
-## 8. Guide Pas à Pas : Déploiement et Test sur Remix IDE
+## 9. Guide Pas à Pas : Installation et Déploiement
 
-### Étape 1 : Ouvrir Remix IDE
-1. Allez sur **[https://remix.ethereum.org](https://remix.ethereum.org)**.
-2. Dans l'explorateur de fichiers de Remix, créez un fichier `AgriShield.sol` dans le dossier `contracts/` et collez-y le code de `contracts/AgriShield.sol`.
-
-### Étape 2 : Compilation
-1. Rendez-vous sur l'onglet **Solidity Compiler** (icône S à gauche).
-2. Sélectionnez le compilateur `0.8.20` (ou supérieur).
-3. Cliquez sur **Compile AgriShield.sol** (Coche verte attendue).
-
-### Étape 3 : Déploiement (Remix VM)
-1. Rendez-vous sur l'onglet **Deploy & Run Transactions**.
-2. **Environment :** Choisissez `Remix VM (Cancun)` ou `Remix VM (Shanghai)`.
-   * Remix vous donne 10 comptes de test avec 100 ETH chacun.
-3. Identifiez 3 comptes :
-   * **Compte 1 (Assureur) :** `0x5B38...dC4` (laissez-le sélectionné pour déployer).
-   * **Compte 2 (Oracle) :** Copiez l'adresse du deuxième compte (ex: `0xAb84...35cb`).
-   * **Compte 3 (Agriculteur) :** Troisième compte pour souscrire.
-4. Dans le champ **VALUE**, entrez `2` et choisissez `Ether` (financement du pool initial de garantie).
-5. Dans le champ de déploiement à côté de **Deploy** :
-   * Entrez l'adresse de l'Oracle (Compte 2) dans `_weatherOracle`.
-6. Cliquez sur **Deploy (transact)**. Le contrat apparaît en bas sous *Deployed Contracts*.
-
----
-
-## 8. Scénarios de Démonstration (Soutenance 15 min)
-
-Le barème exige de présenter **au moins un scénario réussi et un scénario rejeté**.
-
-### 🟢 Scénario 1 : Chemin Nominal (Succès d'Indemnisation)
-1. **Sélectionnez le Compte 3 (Agriculteur)** dans Remix.
-2. Définissez **VALUE** = `0.05 Ether` (la prime).
-3. Déroulez `subscribePolicy` et saisissez :
-   * `_farmLocation` : `"Siliana - Parcelle B"`
-   * `_cropType` : `"Ble Dur"`
-   * `_riskType` : `0` (Sécheresse)
-   * `_threshold` : `20` (Seuil : &le; 20 mm de pluie)
-   * `_payoutAmount` : `250000000000000000` (soit 0.25 ETH en wei)
-   * `_durationInDays` : `30`
-   * `_ipfsMetadataHash` : `"QmTestCadastre123"`
-4. Cliquez sur **transact**. La police #1 est créée et active.
-5. **Basculez sur le Compte 2 (Oracle Météo)**.
-6. Déroulez `reportWeatherData` :
-   * `_policyId` : `1`
-   * `_recordedValue` : `12` (12 mm &le; 20 mm : sécheresse avérée !)
-7. Cliquez sur **transact**.
-8. **Résultat :** L'événement `ClaimPaid` est émis. Le solde du Compte 3 (Agriculteur) augmente immédiatement de **+0.25 ETH**.
-
----
-
-### 🔴 Scénario 2 : Rejet de Sécurité RBAC (Attaque Détectée)
-1. **Sélectionnez le Compte 3 (Agriculteur)** ou un compte inconnu.
-2. Tentez d'appeler `reportWeatherData(1, 10)` pour déclencher un paiement soi-même.
-3. **Résultat :** La transaction est rejetée immédiatement par l'EVM :  
-   `revert: AgriShield: Only authorized Weather Oracle allowed`. Aucun fonds n'est transféré.
-
----
-
-### 🔴 Scénario 3 : Rejet de Retrait Illicite (Protection du Séquestre)
-1. **Sélectionnez le Compte 1 (Assureur)**.
-2. Alors qu'une police de 0.25 ETH est active, l'assureur tente d'appeler `withdrawSurplus` avec un montant excessif (ex: la totalité du solde).
-3. **Résultat :** Rejet immédiat par l'EVM :  
-   `revert: AgriShield: Insufficient free liquidity (funds locked in active policies)`.  
-   Le contrat interdit à l'assureur de toucher aux indemnités garanties aux agriculteurs.
-
----
-
-## 9. Lancement de l'Interface Web (DApp)
-
-Vous pouvez lancer l'interface utilisateur en local très facilement :
-
+### Étape 1 : Cloner le Répertoire
 ```bash
-# Dans le dossier c:\My Folders\9raya\IGL4\S1\Blockchain
+git clone https://github.com/Sakamata0/AgriShield-DApp.git
+cd AgriShield-DApp
+```
+
+### Étape 2 : Configurer et Démarrer le Backend
+```bash
+cd backend
+npm install
+cp .env.example .env
+```
+Éditez le fichier `.env` si vous souhaitez utiliser votre propre clé Pinata ou clé d'Oracle :
+```env
+PORT=5000
+RPC_URL=http://127.0.0.1:7545
+ORACLE_PRIVATE_KEY=0x...
+CONTRACT_ADDRESS=0x...
+PINATA_JWT=...
+PINATA_GATEWAY=https://maroon-geographical-partridge-92.mypinata.cloud/ipfs/
+```
+Lancez le serveur backend :
+```bash
+npm start
+# Le serveur démarre sur http://localhost:5000 avec SQLite et Pinata connectés
+```
+
+### Étape 3 : Déployer les Contrats sur Remix IDE (ou Ganache)
+1. Ouvrez **[https://remix.ethereum.org](https://remix.ethereum.org)**.
+2. Copiez `contracts/AgriShield.sol` et compilez avec Solidity `0.8.20`.
+3. Sous l'onglet **Deploy & Run Transactions** :
+   * Choisissez `Injected Provider - MetaMask` (relié à votre Ganache) ou `Remix VM`.
+   * **Assureur (Compte 1)** : Déploie `AgriShield` en passant l'adresse de l'**Oracle (Compte 2)** en argument de constructeur `_weatherOracle`, avec une valeur de **2 ETH** dans le champ `Value` (financement initial du pool).
+4. *(Optionnel)* Déployez `contracts/ParcelNFT.sol` pour les certificats fonciers.
+5. Copiez l'adresse du contrat déployé.
+
+### Étape 4 : Lancer l'Interface Web (DApp)
+```bash
+# Dans le dossier racine du projet ou dossier dapp/
 cd dapp
 python -m http.server 3000
 ```
 1. Ouvrez votre navigateur sur **`http://localhost:3000`**.
-2. Connectez **MetaMask** configuré sur votre réseau local (Ganache ou Hardhat node).
-3. Collez l'adresse du contrat déployé dans le champ en haut.
-4. Vous pouvez tester toutes les fonctionnalités et les scénarios en 1 clic !
+2. Connectez votre compte MetaMask.
+3. Renseignez l'adresse du contrat déployé dans le champ supérieur et cliquez sur **Connecter Contrat**.
 
 ---
 
-## 10. Limites & Perspectives d'Évolution
+## 10. Scénarios de Démonstration (Soutenance)
 
-* **Décentralisation de l'Oracle :** Dans ce prototype, l'Oracle est un compte tiers de confiance. En production, l'architecture utiliserait un réseau décentralisé d'Oracles comme **Chainlink** agrégeant plusieurs flux satellites (ex: NASA POWER, Copernicus) pour éviter tout point unique de défaillance.
-* **Modèle Actuariel Dynamique :** Intégration d'un calcul actuariel automatisé calculant la prime exacte en fonction de la probabilité historique de sécheresse par zone géographique.
-* **Tokenisation des Parcelles (ERC-721) :** Possibilité de lier chaque contrat à un NFT représentant le titre foncier agricole.
+Le projet intègre des scénarios guidés directement testables depuis la DApp :
+
+### 🟢 Scénario 1 : Chemin Nominal (Succès d'Indemnisation Autonome)
+1. **Rôle Agriculteur :**
+   * Renseignez une parcelle (ex. "Siliana - Parcelle Nord 14"), culture "Blé Dur", risque Sécheresse (&le; 20 mm).
+   * Cliquez sur **Souscrire la Police** en versant la prime (0.05 ETH).
+   * Le backend épingle les métadonnées complètes sur Pinata IPFS et stocke l'enregistrement en SQLite.
+2. **Déclenchement Oracle Autonome :**
+   * L'Oracle relève les conditions réelles via Open-Meteo ou via le script `node backend/weatherOracle.js`.
+   * Dès qu'une valeur &le; 20 mm est transmise, l'événement `ClaimPaid` est émis par l'EVM.
+   * **Résultat :** L'agriculteur reçoit instantanément l'indemnité de **0.25 ETH** sur son portefeuille.
+
+### 🔴 Scénario 2 : Rejet de Sécurité RBAC (Attaque d'Usurpation de l'Oracle)
+1. Depuis la DApp, sous l'encadré *Scénario 2*, cliquez sur le bouton **Simuler Attaque Oracle**.
+2. L'agriculteur (ou un attaquant externe) tente d'appeler directement `reportWeatherData(policyId, 10)` pour s'auto-indemniser.
+3. **Résultat :** L'EVM bloque immédiatement la transaction avec le message de revert :  
+   `"AgriShield: Only authorized Weather Oracle allowed"`. Aucun fonds n'est transféré.
+
+### 🔴 Scénario 3 : Rejet de Retrait Illicite (Protection du Séquestre)
+1. Sous l'encadré *Scénario 3*, cliquez sur **Simuler Retrait Excessif**.
+2. L'assureur tente de vider le pool alors que des fonds sont verrouillés pour garantir des polices actives.
+3. **Résultat :** Rejet immédiat par l'EVM avec le revert :  
+   `"AgriShield: Insufficient free liquidity (funds locked in active policies)"`. Les fonds des agriculteurs sont inviolables.
+
+---
+
+## 11. Perspectives d'Évolution Académiques
+
+* **Réseau multi-oracles décentralisé :** Intégration d'un quorum de validation multi-stations pour éliminer tout point unique de défaillance.
+* **Modèle actuariel dynamique :** Calcul algorithmique on-chain de la prime d'assurance en fonction de l'historique pluviométrique des 10 dernières années de la région.
+* **Pools de réassurance communautaires :** Permettre à des investisseurs tiers de fournir de la liquidité au pool sous forme de parts de staking avec rendement partagé.
+
+---
+
+## 12. Licence & Auteurs
+
+Ce projet est réalisé dans le cadre du cursus de Master IGL4 à la Faculté des Sciences de Tunis (FST).  
+* **Auteurs :** Iskander Boughnimi & Ghazi Mouaddeb  
+* **Licence :** MIT  
